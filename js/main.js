@@ -181,11 +181,55 @@
 		clearTimeout(saveTimer);
 		saveTimer = setTimeout(saveNow, 400);
 	}
-	function changed() {
+	function changed(opts) {
 		renderPreview();
 		scheduleSave();
 		updateCheckCount();
+		if (!(opts && opts.skipFile)) fileSave.changed();
 	}
+
+	/* ---------- autosave to a .tex file ---------- */
+	const fileStatusEl = $('file-save');
+	const fileSave = V.createFileSave({ text: () => V.toLatex(cv), fileName: () => V.latexFileName(cv), onChange: renderFileStatus });
+	const LINKED = new Set(['on', 'saving', 'conflict', 'error', 'resume', 'offer']);
+
+	function renderFileStatus(st) {
+		const name = `<strong>${V.esc(st.name)}</strong>`;
+		const btn = (action, label, title = '') => `<button type="button" class="link" data-file="${action}"${title ? ` title="${V.esc(title)}"` : ''}>${label}</button>`;
+		const time = st.savedAt ? st.savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+		const parts = {
+			unsupported: btn('help', 'Autosave to a file'),
+			off: btn('start', 'Autosave to a file', 'Keep a .tex file on your computer updated as you edit'),
+			offer: btn('resume', `Autosave to ${name}`, 'Keep saving your changes into the file you imported'),
+			resume: btn('resume', `Resume autosave to ${name}`) + btn('stop', 'Forget it'),
+			on: `<span>Autosaving to ${name}${time ? `, saved ${time}` : ''}</span>${btn('stop', 'Stop')}`,
+			saving: `<span>Saving to ${name}…</span>${btn('stop', 'Stop')}`,
+			conflict: `<span class="warn">${name} was changed outside Vitae.</span>${btn('take', 'Load those changes')}${btn('overwrite', 'Keep Vitae’s version')}`,
+			error: `<span class="warn">Couldn’t save to ${name}: ${V.esc(st.error)}.</span>${btn('start', 'Choose a file')}${btn('stop', 'Stop')}`,
+		}[st.mode];
+		fileStatusEl.innerHTML = parts || '';
+		fileStatusEl.dataset.mode = st.mode;
+	}
+
+	fileStatusEl.addEventListener('click', async (e) => {
+		const b = e.target.closest('[data-file]');
+		if (!b) return;
+		const action = b.dataset.file;
+		if (action === 'start') fileSave.start();
+		else if (action === 'resume') fileSave.resume();
+		else if (action === 'stop') fileSave.stop();
+		else if (action === 'help') $('autosave-help').showModal();
+		else if (action === 'overwrite') {
+			if (confirm(`Overwrite “${fileSave.state.name}” with the CV in Vitae? The changes made to it outside Vitae will be lost.`)) fileSave.overwrite();
+		} else if (action === 'take') {
+			const content = fileSave.state.outside;
+			if (await importSource(content, fileSave.state.name, { fromLinkedFile: true })) fileSave.takeOutside();
+		}
+	});
+	$('autosave-download').addEventListener('click', () => {
+		$('autosave-help').close();
+		$('latex-download').click();
+	});
 
 	/* The Check tab shows how many things are worth fixing. */
 	function updateCheckCount() {
@@ -437,6 +481,8 @@
 	/* ---------- toolbar ---------- */
 	function replaceCV(next, question) {
 		if (V.hasContent(cv) && !confirm(question)) return;
+		// A different CV must never be autosaved into the linked file.
+		if (LINKED.has(fileSave.state.mode)) fileSave.stop();
 		next.settings = cv.settings;
 		cv = next;
 		ui.open.clear();
@@ -532,12 +578,22 @@
 		showImportStart();
 		importDialog.showModal();
 	});
-	$('import-choose').addEventListener('click', () => $('import-file').click());
+	// Chrome and Edge open the file with a handle, so it can be autosaved to afterwards.
+	$('import-choose').addEventListener('click', async () => {
+		if (typeof window.showOpenFilePicker !== 'function') return $('import-file').click();
+		let picked;
+		try {
+			picked = await V.openTexFile();
+		} catch (err) {
+			return; // the picker was closed
+		}
+		importFile(picked.file, picked.handle);
+	});
 
-	async function importFile(file) {
+	async function importFile(file, handle) {
 		if (!file) return;
 		if (file.size > 2 * 1024 * 1024) return importFailed(`“${file.name}” is ${Math.round(file.size / 1024 / 1024)} MB. A LaTeX CV is a small text file; check that you picked the .tex file.`);
-		importSource(await file.text(), file.name);
+		importSource(await file.text(), file.name, { handle });
 	}
 	$('import-file').addEventListener('change', (e) => {
 		importFile(e.target.files[0]);
@@ -552,24 +608,39 @@
 		importError.hidden = false;
 	}
 
-	/* Read the LaTeX, replace the CV (after asking, if there's one), then report what happened. */
-	function importSource(source, fileName) {
+	/* Read the LaTeX, replace the CV (after asking, if there's one), then report what happened.
+	   opts.handle: the file it came from (Chrome, Edge), which can then be autosaved to.
+	   opts.fromLinkedFile: re-reading the autosaved file after it changed elsewhere.
+	   Returns true when the CV was replaced. */
+	async function importSource(source, fileName, opts = {}) {
 		let result;
 		try {
 			result = V.fromLatex(source);
 		} catch (err) {
-			return importFailed(err.message);
+			importFailed(err.message);
+			return false;
 		}
 		const what = fileName ? `“${fileName}”` : 'the pasted LaTeX';
+		const question = opts.fromLinkedFile
+			? `Load the changes made to ${what} outside Vitae? They replace the CV you are editing.`
+			: `Replace the CV you are editing with the one in ${what}? The current one will be lost unless you exported it.`;
+		if (V.hasContent(cv) && !confirm(question)) return false;
 		saveNote = `Imported from ${what} and saved in this browser`;
-		if (V.hasContent(cv) && !confirm(`Replace the CV you are editing with the one in ${what}? The current one will be lost unless you exported it.`)) return;
+
+		// Autosave: keep it on for the same file; never write this CV into a different one.
+		if (!opts.fromLinkedFile && LINKED.has(fileSave.state.mode)) {
+			const same = opts.handle && result.vitae && (await fileSave.isSameFile(opts.handle).catch(() => false));
+			if (same) fileSave.synced(source);
+			else fileSave.stop();
+		}
+		if (opts.handle && result.vitae && !LINKED.has(fileSave.state.mode)) fileSave.offer(opts.handle, source);
 
 		const next = result.cv;
 		if (!result.hasSettings) next.settings = cv.settings;
 		cv = next;
 		ui.open.clear();
 		showTab('content');
-		changed();
+		changed({ skipFile: true }); // the file already holds this CV
 		importText.value = '';
 
 		const who = cv.name.trim() ? `${cv.name.trim()}’s CV` : 'The CV';
@@ -579,11 +650,12 @@
 		$('import-notes').innerHTML = result.notes.map((t) => `<li>${V.esc(t)}</li>`).join('');
 		if (result.vitae && !result.notes.length) {
 			if (importDialog.open) importDialog.close();
-			return;
+			return true;
 		}
 		$('import-start').hidden = true;
 		$('import-done').hidden = false;
 		if (!importDialog.open) importDialog.showModal();
+		return true;
 	}
 
 	/* Drop a .tex file anywhere on the page. */
@@ -602,8 +674,10 @@
 		if (!hasFiles(e)) return;
 		e.preventDefault();
 		const file = e.dataTransfer.files[0];
+		const item = e.dataTransfer.items && e.dataTransfer.items[0];
+		const handlePromise = item && typeof item.getAsFileSystemHandle === 'function' ? item.getAsFileSystemHandle().catch(() => null) : null;
 		if (file && /\.pdf$/i.test(file.name)) return importFailed('This is a PDF. Vitae imports the LaTeX source instead: the .tex file, or the code copied from Overleaf’s editor.');
-		importFile(file);
+		(handlePromise || Promise.resolve(null)).then((h) => importFile(file, h && h.kind === 'file' ? h : null));
 	});
 
 	/* The browser names the PDF after the page title. */
@@ -619,7 +693,10 @@
 	/* ---------- boot ---------- */
 	const relayout = () => requestAnimationFrame(layoutPreview);
 	window.addEventListener('resize', relayout);
-	window.addEventListener('pagehide', () => saveTimer && saveNow());
+	window.addEventListener('pagehide', () => {
+		if (saveTimer) saveNow();
+		fileSave.flush();
+	});
 	if (document.fonts) {
 		document.fonts.ready.then(relayout);
 		document.fonts.addEventListener('loadingdone', relayout);
@@ -629,5 +706,7 @@
 	showTab('content');
 	renderPreview();
 	updateCheckCount();
+	renderFileStatus(fileSave.state);
+	fileSave.restore();
 	saveStateEl.textContent = draft ? 'Draft restored from this browser' : '';
 })();

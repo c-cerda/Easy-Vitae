@@ -44,7 +44,7 @@
 		<main class="desk" aria-label="Preview">
 			<div class="desk-meta no-print" aria-live="polite">
 				<span id="page-count"></span>
-				<span id="save-state"></span>
+				<span class="meta-right"><span id="save-state"></span><span class="file-save" id="file-save"></span></span>
 			</div>
 			<div class="paper-frame" id="paper-frame">
 				<div class="paper" id="paper">
@@ -81,6 +81,18 @@
 				<button type="submit" class="btn" value="cancel">Cancel</button>
 				<button type="button" class="btn" id="latex-overleaf">Open in Overleaf</button>
 				<button type="button" class="btn primary" id="latex-download" autofocus>Download .tex</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog class="no-print" id="autosave-help" aria-labelledby="autosave-help-title">
+		<form method="dialog">
+			<h2 id="autosave-help-title">Autosave to a file</h2>
+			<p>This browser doesn't let web pages keep a file on your computer updated. Chrome and Edge do: open Vitae in one of them and use Autosave to a file.</p>
+			<p>Here, your draft is still saved in this browser as you type. To keep a copy that's safe from clearing browser data, download the <code>.tex</code> file now and then, and import it to keep editing.</p>
+			<div class="dialog-actions">
+				<button type="submit" class="btn" value="cancel">Close</button>
+				<button type="button" class="btn primary" id="autosave-download">Download .tex</button>
 			</div>
 		</form>
 	</dialog>
@@ -123,6 +135,7 @@
 	<script src="js/check.js"></script>
 	<script src="js/latex.js"></script>
 	<script src="js/import.js"></script>
+	<script src="js/autosave.js"></script>
 	<script src="js/main.js"></script>
 </body>
 

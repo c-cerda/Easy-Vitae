@@ -890,6 +890,36 @@ select:focus {
 	font-weight: 500;
 }
 
+.meta-right {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.25rem 1rem;
+	text-align: right;
+}
+
+.file-save {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: flex-end;
+	gap: 0.2rem 0.6rem;
+}
+
+.file-save strong {
+	font-weight: 500;
+	color: var(--ink);
+}
+
+.file-save .link {
+	color: var(--accent);
+	font-weight: 500;
+}
+
+.file-save .warn {
+	color: var(--danger);
+}
+
 #save-state.error {
 	color: var(--danger);
 }
