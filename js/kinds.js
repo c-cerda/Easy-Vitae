@@ -126,6 +126,30 @@
 		['Your own', ['flexible']],
 	];
 
+	/* Words a section title contains, by kind: the Check tab uses them to spot titles screening software
+	   won't recognize, and LaTeX import to tell what a section is. Listed in matching order
+	   ("Volunteer work" is volunteering, "Programming languages" is skills). */
+	V.TITLE_WORDS = {
+		profile: ['profile', 'summary', 'about', 'objective', 'statement', 'overview'],
+		volunteering: ['volunteer', 'community', 'leadership', 'activities', 'service', 'extracurricular'],
+		publications: ['publication', 'paper', 'research', 'talk', 'presentation'],
+		projects: ['project', 'portfolio'],
+		education: ['education', 'academic', 'qualification', 'studies', 'coursework', 'training'],
+		certifications: ['certif', 'licen', 'course', 'credential', 'training'],
+		skills: ['skill', 'competenc', 'technolog', 'tools', 'expertise', 'stack', 'technical', 'programming'],
+		languages: ['language'],
+		awards: ['award', 'honor', 'honour', 'achievement', 'prize', 'distinction'],
+		interests: ['interest', 'hobbies', 'hobby'],
+		experience: ['experience', 'employment', 'work', 'career', 'positions'],
+	};
+
+	/* The kind a section title suggests, or '' when it says nothing recognizable. */
+	V.kindFromTitle = function (title) {
+		const t = String(title || '').toLowerCase();
+		for (const [kind, words] of Object.entries(V.TITLE_WORDS)) if (words.some((w) => t.includes(w))) return kind;
+		return '';
+	};
+
 	/* Suggestions for combo boxes (type anything, or pick one). */
 	V.DATALISTS = {
 		degrees: [

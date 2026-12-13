@@ -43,20 +43,7 @@
 
 	/* ---------- the checks ---------- */
 
-	/* Words a section title should contain for screening software to know what the section is. */
-	const TITLE_WORDS = {
-		profile: ['profile', 'summary', 'about', 'objective', 'statement', 'overview'],
-		experience: ['experience', 'employment', 'work', 'career'],
-		education: ['education', 'academic', 'qualification', 'studies', 'training'],
-		projects: ['project', 'portfolio'],
-		skills: ['skill', 'competenc', 'technolog', 'tools', 'expertise', 'stack'],
-		languages: ['language'],
-		certifications: ['certif', 'licen', 'course', 'training', 'credential'],
-		awards: ['award', 'honor', 'honour', 'achievement', 'prize', 'distinction'],
-		volunteering: ['volunteer', 'community', 'leadership', 'activities', 'service', 'extracurricular'],
-		publications: ['publication', 'paper', 'research', 'talk', 'presentation'],
-		interests: ['interest', 'hobbies', 'hobby'],
-	};
+	const TITLE_WORDS = V.TITLE_WORDS;
 	const DATED = new Set(['experience', 'education', 'volunteering']);
 	const MONTH = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s/i;
 	const NUMERIC_DATE = /\b\d{1,2}\s*[/.-]\s*(19|20)\d{2}\b/;

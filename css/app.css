@@ -1001,6 +1001,61 @@ dialog li + li {
 	margin-top: 1.2rem;
 }
 
+/* ---------- import dialog ---------- */
+.import-dialog {
+	width: min(34rem, calc(100vw - 2rem));
+	max-width: none;
+}
+
+.import-pick {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.75rem;
+	margin: 1rem 0 1.1rem;
+}
+
+.import-pick .hint {
+	margin: 0;
+}
+
+.import-dialog textarea {
+	display: block;
+	width: 100%;
+	margin-top: 0.3rem;
+	padding: 0.45rem 0.55rem;
+	font: 0.8rem/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	border: 1px solid var(--field);
+	border-radius: 4px;
+	resize: vertical;
+}
+
+.import-error {
+	padding: 0.5rem 0.7rem;
+	border-left: 3px solid var(--danger);
+	background: var(--danger-tint);
+	color: #6e1a12;
+	font-size: 0.88rem;
+}
+
+.import-notes {
+	margin: 0.6rem 0 0;
+	padding-left: 1.1rem;
+	font-size: 0.88rem;
+	color: var(--muted);
+}
+
+.import-notes li + li {
+	margin-top: 0.35rem;
+}
+
+/* While a file is dragged over the page */
+body.dropping .desk {
+	outline: 3px dashed var(--accent);
+	outline-offset: -12px;
+	background: var(--accent-tint);
+}
+
 /* ---------- small screens: editor above the sheet ---------- */
 @media (max-width: 900px) {
 	body {

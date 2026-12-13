@@ -22,6 +22,7 @@
 		<div class="tools">
 			<button type="button" class="btn" id="btn-new">New</button>
 			<button type="button" class="btn" id="btn-example">Load example</button>
+			<button type="button" class="btn" id="btn-import">Import LaTeX</button>
 			<button type="button" class="btn" id="btn-latex">Export LaTeX</button>
 			<button type="button" class="btn primary" id="btn-pdf">Export PDF</button>
 		</div>
@@ -84,6 +85,35 @@
 		</form>
 	</dialog>
 
+	<dialog class="no-print import-dialog" id="import-dialog" aria-labelledby="import-title">
+		<form method="dialog">
+			<h2 id="import-title">Import LaTeX</h2>
+			<div id="import-start">
+				<p>Open a <code>.tex</code> file exported from Vitae to keep editing it, design included. Other LaTeX CVs are read as well as possible.</p>
+				<div class="import-pick">
+					<button type="button" class="btn primary" id="import-choose">Choose a .tex file</button>
+					<span class="hint">or drop it anywhere on this page</span>
+					<input type="file" id="import-file" accept=".tex,.latex,.ltx,text/x-tex,text/plain" hidden>
+				</div>
+				<label class="field-label" for="import-text">Or paste the LaTeX code</label>
+				<textarea id="import-text" rows="7" spellcheck="false" autocomplete="off" placeholder="\documentclass{article} …"></textarea>
+				<p class="import-error" id="import-error" role="alert" hidden></p>
+				<p class="hint">The imported CV replaces the one you are editing. Files are read in this browser and are not uploaded.</p>
+				<div class="dialog-actions">
+					<button type="submit" class="btn" value="cancel">Cancel</button>
+					<button type="button" class="btn" id="import-paste">Import pasted code</button>
+				</div>
+			</div>
+			<div id="import-done" hidden>
+				<p id="import-summary"></p>
+				<ul class="import-notes" id="import-notes"></ul>
+				<div class="dialog-actions">
+					<button type="submit" class="btn primary" value="done">Done</button>
+				</div>
+			</div>
+		</form>
+	</dialog>
+
 	<script src="js/formats.js"></script>
 	<script src="js/kinds.js"></script>
 	<script src="js/data.js"></script>
@@ -92,6 +122,7 @@
 	<script src="js/design.js"></script>
 	<script src="js/check.js"></script>
 	<script src="js/latex.js"></script>
+	<script src="js/import.js"></script>
 	<script src="js/main.js"></script>
 </body>
 

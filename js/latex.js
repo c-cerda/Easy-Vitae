@@ -65,7 +65,10 @@
 		String(s == null ? '' : s)
 			.replace(/\s*\n\s*/g, ' ')
 			.replace(/[\\{}$&#^_%~]/g, (c) => ESC[c])
-			.replace(/[→←↔≈≤≥×✓★…]/g, (c) => UNICODE[c]);
+			.replace(/[→←↔≈≤≥×✓★…]/g, (c) => UNICODE[c])
+			// Keep what was typed: TeX would turn -- into a dash, '' into a quote and << into «.
+			.replace(/`/g, '\\textasciigrave{}')
+			.replace(/([-'<>])(?=\1)/g, '$1{}');
 
 	/* A URL inside a command argument: only these characters need care. */
 	const texUrl = (u) => u.replace(/[\\{}]/g, '').replace(/[%#&]/g, (c) => '\\' + c).replace(/~/g, '\\string~');

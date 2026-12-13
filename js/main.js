@@ -1,5 +1,5 @@
 /* App wiring: state, tabs (Content, Design, Check), editor and design events, live preview,
-   pagination and the PDF and LaTeX exports. */
+   pagination, the PDF and LaTeX exports and LaTeX import. */
 (function () {
 	const V = window.Vitae;
 
@@ -167,11 +167,13 @@
 
 	/* ---------- saving ---------- */
 	let saveTimer = null;
+	let saveNote = ''; // said once, with the next save (e.g. where an import came from)
 	function saveNow() {
 		clearTimeout(saveTimer);
 		saveTimer = null;
 		const ok = V.saveDraft(cv);
-		saveStateEl.textContent = ok ? 'Draft saved in this browser' : 'This browser blocked saving, so changes will be lost on reload';
+		saveStateEl.textContent = ok ? saveNote || 'Draft saved in this browser' : 'This browser blocked saving, so changes will be lost on reload';
+		saveNote = '';
 		saveStateEl.classList.toggle('error', !ok);
 	}
 	function scheduleSave() {
@@ -513,6 +515,95 @@
 		form.submit();
 		form.remove();
 		latexDialog.close();
+	});
+
+	/* ---------- LaTeX import ---------- */
+	const importDialog = $('import-dialog');
+	const importText = $('import-text');
+	const importError = $('import-error');
+
+	function showImportStart() {
+		$('import-start').hidden = false;
+		$('import-done').hidden = true;
+		importError.hidden = true;
+	}
+
+	$('btn-import').addEventListener('click', () => {
+		showImportStart();
+		importDialog.showModal();
+	});
+	$('import-choose').addEventListener('click', () => $('import-file').click());
+
+	async function importFile(file) {
+		if (!file) return;
+		if (file.size > 2 * 1024 * 1024) return importFailed(`“${file.name}” is ${Math.round(file.size / 1024 / 1024)} MB. A LaTeX CV is a small text file; check that you picked the .tex file.`);
+		importSource(await file.text(), file.name);
+	}
+	$('import-file').addEventListener('change', (e) => {
+		importFile(e.target.files[0]);
+		e.target.value = ''; // picking the same file again still triggers change
+	});
+	$('import-paste').addEventListener('click', () => importSource(importText.value, ''));
+
+	function importFailed(message) {
+		if (!importDialog.open) importDialog.showModal();
+		showImportStart();
+		importError.textContent = message;
+		importError.hidden = false;
+	}
+
+	/* Read the LaTeX, replace the CV (after asking, if there's one), then report what happened. */
+	function importSource(source, fileName) {
+		let result;
+		try {
+			result = V.fromLatex(source);
+		} catch (err) {
+			return importFailed(err.message);
+		}
+		const what = fileName ? `“${fileName}”` : 'the pasted LaTeX';
+		saveNote = `Imported from ${what} and saved in this browser`;
+		if (V.hasContent(cv) && !confirm(`Replace the CV you are editing with the one in ${what}? The current one will be lost unless you exported it.`)) return;
+
+		const next = result.cv;
+		if (!result.hasSettings) next.settings = cv.settings;
+		cv = next;
+		ui.open.clear();
+		showTab('content');
+		changed();
+		importText.value = '';
+
+		const who = cv.name.trim() ? `${cv.name.trim()}’s CV` : 'The CV';
+		const n = cv.sections.length;
+		const design = result.hasSettings ? `, with its design (${V.format(cv.settings.format).name}, ${V.font(cv.settings.font).name})` : '';
+		$('import-summary').textContent = `${who} was imported from ${what}: ${n} ${n === 1 ? 'section' : 'sections'}${design}.`;
+		$('import-notes').innerHTML = result.notes.map((t) => `<li>${V.esc(t)}</li>`).join('');
+		if (result.vitae && !result.notes.length) {
+			if (importDialog.open) importDialog.close();
+			return;
+		}
+		$('import-start').hidden = true;
+		$('import-done').hidden = false;
+		if (!importDialog.open) importDialog.showModal();
+	}
+
+	/* Drop a .tex file anywhere on the page. */
+	const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+	window.addEventListener('dragover', (e) => {
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		e.dataTransfer.dropEffect = 'copy';
+		document.body.classList.add('dropping');
+	});
+	window.addEventListener('dragleave', (e) => {
+		if (!e.relatedTarget) document.body.classList.remove('dropping');
+	});
+	window.addEventListener('drop', (e) => {
+		document.body.classList.remove('dropping');
+		if (!hasFiles(e)) return;
+		e.preventDefault();
+		const file = e.dataTransfer.files[0];
+		if (file && /\.pdf$/i.test(file.name)) return importFailed('This is a PDF. Vitae imports the LaTeX source instead: the .tex file, or the code copied from Overleaf’s editor.');
+		importFile(file);
 	});
 
 	/* The browser names the PDF after the page title. */
