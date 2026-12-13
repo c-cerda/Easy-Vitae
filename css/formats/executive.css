@@ -1,0 +1,30 @@
+/* Executive: centered header, small-capital name and headings, italic headline. Formal. */
+.cv[data-format="executive"] {
+	--sec-gap: 1.2em;
+}
+
+.cv[data-format="executive"] header {
+	text-align: center;
+}
+
+.cv[data-format="executive"] h1 {
+	font-size: 2.4em;
+	font-weight: 500;
+	font-variant: small-caps;
+	letter-spacing: 0.06em;
+}
+
+.cv[data-format="executive"] .headline {
+	font-style: italic;
+}
+
+.cv[data-format="executive"] .contact {
+	justify-content: center;
+}
+
+.cv[data-format="executive"] h2 {
+	font-size: 1.1em;
+	font-weight: 500;
+	font-variant: small-caps;
+	letter-spacing: 0.08em;
+}

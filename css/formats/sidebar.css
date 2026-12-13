@@ -1,0 +1,5 @@
+/* Sidebar: the base look. Left-aligned header; pairs with the "Side column" heading style. */
+.cv[data-format="sidebar"] {
+	--gutter: 9.5em;
+	--sec-gap: 1em;
+}

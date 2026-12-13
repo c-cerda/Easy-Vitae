@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Vitae: CV builder</title>
+	<meta name="description" content="Write your CV in the browser and export it as a PDF. No account and no server: your draft stays in your browser.">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="css/app.css">
+	<link rel="stylesheet" href="css/cv.css">
+	<link rel="stylesheet" href="css/headings.css">
+	<!-- Format stylesheets (css/formats/*.css) are added by js/formats.js -->
+	<style id="page-rule">@page { size: letter; margin: 12mm 14mm; }</style>
+	<script src="js/fonts.js"></script>
+</head>
+
+<body>
+	<header class="topbar no-print">
+		<p class="brand">Vitae</p>
+		<div class="tools">
+			<button type="button" class="btn" id="btn-new">New</button>
+			<button type="button" class="btn" id="btn-example">Load example</button>
+			<button type="button" class="btn" id="btn-latex">Export LaTeX</button>
+			<button type="button" class="btn primary" id="btn-pdf">Export PDF</button>
+		</div>
+	</header>
+
+	<div class="workspace">
+		<aside class="editor no-print" id="editor" aria-label="CV editor">
+			<div class="tabs" id="tabs" role="tablist" aria-label="Editor">
+				<button type="button" role="tab" id="tab-content" data-tab="content" aria-controls="panel-content" aria-selected="true">Content</button>
+				<button type="button" role="tab" id="tab-design" data-tab="design" aria-controls="panel-design" aria-selected="false" tabindex="-1">Design</button>
+				<button type="button" role="tab" id="tab-check" data-tab="check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Check<span class="tab-count" id="check-count" hidden></span></button>
+			</div>
+			<div class="limit-banner" id="limit-banner" role="status" hidden></div>
+			<div class="panel" id="panel-content" role="tabpanel" aria-labelledby="tab-content"></div>
+			<div class="panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden></div>
+			<div class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden></div>
+		</aside>
+
+		<main class="desk" aria-label="Preview">
+			<div class="desk-meta no-print" aria-live="polite">
+				<span id="page-count"></span>
+				<span id="save-state"></span>
+			</div>
+			<div class="paper-frame" id="paper-frame">
+				<div class="paper" id="paper">
+					<article class="cv" id="cv"></article>
+				</div>
+				<div class="guides no-print" id="guides" aria-hidden="true"></div>
+			</div>
+		</main>
+	</div>
+
+	<dialog class="no-print" id="print-tip" aria-labelledby="print-tip-title">
+		<form method="dialog">
+			<h2 id="print-tip-title">Saving as PDF</h2>
+			<p>Your browser's print window opens next. To get a clean PDF:</p>
+			<ol>
+				<li>Set <strong>Destination</strong> (or <strong>Printer</strong>) to <strong>Save as PDF</strong>.</li>
+				<li>Under <strong>More settings</strong>, turn off <strong>Headers and footers</strong>.</li>
+				<li>Leave margins on <strong>Default</strong> and scale at <strong>100%</strong>.</li>
+			</ol>
+			<label class="check"><input type="checkbox" id="tip-dismiss"> Don't show this again</label>
+			<div class="dialog-actions">
+				<button type="submit" class="btn" value="cancel">Cancel</button>
+				<button type="submit" class="btn primary" value="print" autofocus>Open print window</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog class="no-print" id="latex-dialog" aria-labelledby="latex-title">
+		<form method="dialog">
+			<h2 id="latex-title">Export as LaTeX</h2>
+			<p>You get one <code>.tex</code> file with your content and the design you picked. Compile it with pdfLaTeX, for example in Overleaf, and keep it as the editable copy of your CV.</p>
+			<p class="hint">Open in Overleaf sends the file to overleaf.com and opens it there in a new tab.</p>
+			<div class="dialog-actions">
+				<button type="submit" class="btn" value="cancel">Cancel</button>
+				<button type="button" class="btn" id="latex-overleaf">Open in Overleaf</button>
+				<button type="button" class="btn primary" id="latex-download" autofocus>Download .tex</button>
+			</div>
+		</form>
+	</dialog>
+
+	<script src="js/formats.js"></script>
+	<script src="js/kinds.js"></script>
+	<script src="js/data.js"></script>
+	<script src="js/render.js"></script>
+	<script src="js/editor.js"></script>
+	<script src="js/design.js"></script>
+	<script src="js/check.js"></script>
+	<script src="js/latex.js"></script>
+	<script src="js/main.js"></script>
+</body>
+
+</html>

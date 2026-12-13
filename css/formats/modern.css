@@ -1,0 +1,28 @@
+/* Modern: a short accent bar over a large name, accent headline, roomy sections. */
+.cv[data-format="modern"] {
+	--sec-gap: 1.2em;
+}
+
+.cv[data-format="modern"] header::before {
+	content: "";
+	display: block;
+	width: 3em;
+	height: 0.3em;
+	margin-bottom: 0.9em;
+	background: var(--accent);
+}
+
+.cv[data-format="modern"] h1 {
+	font-size: 2.6em;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.cv[data-format="modern"] .headline {
+	color: var(--accent);
+	font-weight: 500;
+}
+
+.cv[data-format="modern"] h2 {
+	font-size: 1em;
+}

@@ -1,0 +1,74 @@
+/* Section heading styles, chosen globally in Design or per section in Content.
+   Each section carries data-heading="<id>"; ids are listed in js/formats.js (V.HEADINGS).
+   These rules own the heading's structure (position, rules, spacing); formats own its typography. */
+
+/* Side column: heading in a left gutter, a rule across the top */
+.cv section[data-heading="side"] {
+	--indent: calc(var(--gutter) + 1.5em);
+}
+
+.cv section[data-heading="side"] > .keep {
+	padding: var(--sec-gap) 0 0 var(--indent);
+	border-top: 1px solid var(--rule);
+}
+
+.cv section[data-heading="side"] > .entry {
+	margin-left: var(--indent);
+}
+
+.cv section[data-heading="side"] h2 {
+	float: left;
+	width: var(--gutter);
+	margin-left: calc(-1 * var(--indent));
+	padding-top: 0.1em;
+}
+
+/* Above the line: heading sits on a rule */
+.cv section[data-heading="above"] h2 {
+	margin-bottom: 0.55em;
+	padding-bottom: 0.2em;
+	border-bottom: 1px solid var(--rule);
+}
+
+/* Below the line: rule first, heading underneath */
+.cv section[data-heading="below"] > .keep {
+	padding-top: 0.45em;
+	border-top: 1px solid var(--rule);
+}
+
+.cv section[data-heading="below"] h2 {
+	margin-bottom: 0.45em;
+}
+
+/* Shaded band: heading on a light tint of the accent color */
+.cv section[data-heading="band"] h2 {
+	margin-bottom: 0.55em;
+	padding: 0.2em 0.55em;
+	background: color-mix(in srgb, var(--accent) 11%, #fff);
+}
+
+/* Centered: heading centered, no lines */
+.cv section[data-heading="center"] h2 {
+	margin-bottom: 0.45em;
+	text-align: center;
+}
+
+/* Between lines: centered heading between two rules */
+.cv section[data-heading="centered"] h2 {
+	display: flex;
+	align-items: center;
+	gap: 0.8em;
+	margin-bottom: 0.55em;
+}
+
+.cv section[data-heading="centered"] h2::before,
+.cv section[data-heading="centered"] h2::after {
+	content: "";
+	flex: 1;
+	border-top: 1px solid var(--rule);
+}
+
+/* No line: just the heading */
+.cv section[data-heading="plain"] h2 {
+	margin-bottom: 0.4em;
+}
